@@ -19,6 +19,13 @@ A physics based simulation, that models the lunar module of apollo 11's descent,
   I used the kinematic equation V^2 = V0^2 + 2aΔx to figure out the new acceleration needed because Vf was 0, and V0 and Δx was something I knew. I got a = v^2/2Δx which then I used to figure out what the thrust would need to be as ma = Fthrust +Fgravity which is just Fthrust = ma+Fgravity as Fgravity was negative. Since according this formula the decceleration needs to be constant the entire way down it served as a check for me to determine if the simulation worked as I expected.
   This was especially useful because of the amount of values the code spewed out plus calculating every step would be inefficient so this was a very useful check.
 
+## Engine Response (Lag and Rate Limiter)
+  Before, the thrust would jump straight to whatever the guidance asked for in a single step, which a real engine can't do. Now the thrust moves toward the commanded value gradually using two limits:
+  - Gradual lag: the engine behaves like a first order lag with a time constant of 0.075 s, so the rate of change is (thrust_needed - thrust) / 0.075. Big gaps close quickly and small gaps close slowly, so the thrust eases into the target instead of snapping to it.
+  - Rate limiter: that rate is capped at a max of 85,000 N/s (`max_thrust_rate`), so even when the gap is huge (like at the start when the thrust is 0) the engine can't ramp up faster than that.
+
+  Each step the thrust updates as thrust += min(|error| / 0.075, 85000) * dt * sign(error). This gets rid of the sudden thrust spike at the start and makes the thrust plot smooth.
+
 ## Engine Cutoff
   The real lunar module also cut off at altitude 1.7 meters to ensure the safety of the craft and land safely. These numbers were thing I copied and I also added a velocity cutoff of -1m/s and lets the code run a free fall system.
 
@@ -28,7 +35,7 @@ A physics based simulation, that models the lunar module of apollo 11's descent,
 ## Code Structure
   - Lunar_Environment.py - has the lunar gravity
   - Spaceship.py - contains the landers mass, engine values, flight values, and thrust/acceleration calculations
-  - guidance.py - runs the simulation, guidance logic, free fall, safety check, and stores data that later is used in the animation
+  - guidance.py - runs the simulation, guidance logic, thrust lag/rate limiter, free fall, safety check, and stores data that later is used in the animation
   - simulation.py - creates the simulation and saves the gif
 
 ## How to install
@@ -37,7 +44,7 @@ A physics based simulation, that models the lunar module of apollo 11's descent,
 
 ## Limitations
   - Doesnt contain horizontal motion
-  - Assumes that the engine can instantly changes the thrust
+  - Engine lag and rate limit are simple approximations (first order lag + max rate), not a full model of the descent engine's throttle
   - Constant Lunar gravity (doesnt account for mascons)
   - No Max thrust limit
   - Lunar lander not drawn to scale in the animation
