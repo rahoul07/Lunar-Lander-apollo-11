@@ -12,15 +12,20 @@ class Simulation:
     fig, ax = plt.subplots()
     ax.set_xlim(0, 100)
     ax.set_ylim(0, data["altitude"][0]+15)
+
+    #addind a thrust needed graph
     
     #adding a thrust over time graph
     f, a = plt.subplots()
-    a.plot(data["time"][1:], data["thrust"][1:])
+    a.plot(data["time"][1:], data["thrust"][1:], label = "Thrust over Time")
+    a.plot(data["time"][1:], data["thrust_needed"][1:], label = "Thrust Needed over Time")
+    plt.legend()
     a.set_ylim(24800, 26100)
     a.set_xlabel("Time (s)")
     a.set_ylabel("Thrust (N)")
     a.set_title("Thrust over Time")
     a.grid(True)
+
 
     #adding a velocity over time
     fa, an = plt.subplots()
@@ -45,7 +50,7 @@ class Simulation:
     animate = FuncAnimation(fig, update, frames=list(range(0, len(data["altitude"]), 5)) + [len(data["altitude"])-1], fargs=(apollo_11, Polygon_verticies, data), interval=33, blit=True, repeat = False)
     animate.save("2dLander.gif", writer = "pillow", fps = 33)
     
-    # thrust graph+ velocity graph
+    #thrust graph + velocity graph
     fa.savefig("velocity.png")
     f.savefig("thrust.png")
     plt.show()

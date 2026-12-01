@@ -12,7 +12,8 @@ class Guidance:
         self.data_collected = {"time":[0.0],
                                "thrust":[self.space_ship.thrust], 
                                "altitude":[self.space_ship.altitude],
-                               "velocity":[self.space_ship.velocity]
+                               "velocity":[self.space_ship.velocity],
+                               "thrust_needed":[0]
                               }
     
         
@@ -23,7 +24,8 @@ class Guidance:
             #gonna use V^2= Vo^2 + 2achange in x
             new_a = ((self.space_ship.velocity)**2)/(2*self.space_ship.altitude) *math.copysign(1, -self.space_ship.velocity)
             thrust_needed = ((self.space_ship.curr_mass * self.lunar.gravity)+(self.space_ship.curr_mass*new_a))
-            dr = min((abs(thrust_needed-self.space_ship.thrust))/0.075, (self.max_thrust_rate))
+            self.data_collected["thrust_needed"].append(thrust_needed)
+            dr = min((abs(thrust_needed-self.space_ship.thrust))/self.time_lag, (self.max_thrust_rate))
             self.space_ship.thrust = self.space_ship.thrust+(dr*self.dt*(math.copysign(1, (thrust_needed-self.space_ship.thrust))))
             self.data_collected["thrust"].append(self.space_ship.thrust)
             mass_flow_rate = (self.space_ship.thrust/(self.space_ship.isp * 9.80665))
@@ -47,6 +49,7 @@ class Guidance:
             self.data_collected["velocity"].append(0)
             self.data_collected["altitude"].append(0)
             self.data_collected["thrust"].append(0)
+            self.data_collected["thrust_needed"].append(0)
             print("succesfully landed")
             print(impact_speed)
             print(f"new spaceship thrust {self.space_ship.thrust}, new altitude {self.space_ship.altitude}, new velocity {self.space_ship.velocity}, new acceleration {self.space_ship.acceleration}")
@@ -69,6 +72,7 @@ class Guidance:
             self.space_ship.altitude += self.space_ship.velocity *self.dt
             self.space_ship.altitude = max(self.space_ship.altitude, 0)
             self.data_collected["altitude"].append(self.space_ship.altitude)
+            self.data_collected["thrust_needed"].append(0)
 
 if __name__ == "__main__":
     guide = Guidance()
