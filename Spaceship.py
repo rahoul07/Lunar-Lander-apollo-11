@@ -30,9 +30,9 @@ class Space_ship:
         net_force = self.thrust- weight
         self.acceleration = net_force/self.curr_mass
 
-    def update_flight_comp(self, dt, e_mass):
+    def update_flight_comp(self, dt, acc, e_mass):
         self.curr_mass = max(self.curr_mass-(e_mass * dt), self.empty_mass)
-        self.velocity += self.acceleration * dt
+        self.velocity += acc * dt
         self.altitude += self.velocity*dt
 
 
