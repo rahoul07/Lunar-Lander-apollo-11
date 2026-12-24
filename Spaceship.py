@@ -14,7 +14,7 @@ class Space_ship:
         lunar = Lunar_Environment()
         self.acceleration = -lunar.gravity
         self.altitude = 213.4# in meters
-        self.velocity = -6.4
+        self.velocity = -20
         # Used Apollo Mission metrics  
 
     def calc_thrust(self, e_mass):

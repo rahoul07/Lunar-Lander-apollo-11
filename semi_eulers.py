@@ -7,14 +7,25 @@ class SemiEulers():
         self.max_thrust = 45000
         self.eng = engine()
         self.tune = 0.1
+        self.int = 0.02
         self.acceleration = 0.1
+        self.error_acc = 0
 
     def PID_system(self, space_ship, data, dt, lunar):
         # P part of the code
         error = (-math.sqrt(2*self.acceleration*space_ship.altitude))-space_ship.velocity
-        throttle = max(0, min(self.tune*error, 1))
-        thrust_needed = (throttle*self.max_thrust) + (space_ship.curr_mass*lunar.gravity)
+        prop_thrust = (self.tune*error*self.max_thrust)+(space_ship.curr_mass*lunar.gravity)
+        # I part of the code
+        new_total = (self.int*error*self.max_thrust*dt)+self.error_acc
+        if (prop_thrust+new_total) >= self.max_thrust or (prop_thrust+new_total) <=0:
+            self.error_acc += 0
+        else:
+            self.error_acc = new_total
+
+        thrust_needed = max(0, min(prop_thrust +self.error_acc, self.max_thrust))
+
         data["thrust_needed"].append(thrust_needed)
+
         return thrust_needed
 
     def phys(self, space_ship, data, dt, lunar):

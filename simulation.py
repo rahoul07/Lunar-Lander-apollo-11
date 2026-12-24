@@ -46,7 +46,7 @@ class Sim:
             self.data_collected["thrust"].append(self.space_ship.thrust)
             
             if n%10 == 0:
-                print(f"new spaceship thrust {self.space_ship.thrust}, new altitude {self.space_ship.altitude}, new velocity {self.space_ship.velocity}, new acceleration {self.space_ship.acceleration}")
+                print(f"new spaceship thrust {self.space_ship.thrust}, new altitude {self.space_ship.altitude}, new velocity {self.space_ship.velocity}, new acceleration {self.space_ship.acceleration}, error_acc {self.Eulers.error_acc}")
             n+=1
             if self.space_ship.altitude < 1.7 and abs(self.space_ship.velocity)<1:
                 self.free_fall()
