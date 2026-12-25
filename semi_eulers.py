@@ -4,7 +4,6 @@ from engine import engine
 class SemiEulers():
     def __init__(self):
         self.mass_flow_rate = 0
-        self.max_thrust = 45000
         self.eng = engine()
         self.tune = 0.1
         self.kd = 0.0001
@@ -16,21 +15,21 @@ class SemiEulers():
     def PID_system(self, space_ship, data, dt, lunar):
         # P part of the code
         error = (-math.sqrt(2*self.acceleration*space_ship.altitude))-space_ship.velocity
-        prop_thrust = (self.tune*error*self.max_thrust)+(space_ship.curr_mass*lunar.gravity)
+        prop_thrust = (self.tune*error*space_ship.max_thrust)+(space_ship.curr_mass*lunar.gravity)
         
         # I part of the code
-        new_total = (self.int*error*self.max_thrust*dt)+self.error_acc
-        if (prop_thrust+new_total) >= self.max_thrust or (prop_thrust+new_total) <=0:
+        new_total = (self.int*error*space_ship.max_thrust*dt)+self.error_acc
+        if (prop_thrust+new_total) >= space_ship.max_thrust or (prop_thrust+new_total) <=0:
             self.error_acc += 0
         else:
             self.error_acc = new_total
        
         # D part of the code
         if self.prev_error != 0:
-            der_con = self.kd*((error-self.prev_error)/dt)*self.max_thrust
+            der_con = self.kd*((error-self.prev_error)/dt)*space_ship.max_thrust
         else:
             der_con = 0
-        thrust_needed = max(0, min(prop_thrust +self.error_acc+der_con, self.max_thrust))
+        thrust_needed = max(0, min(prop_thrust +self.error_acc+der_con, space_ship.max_thrust))
 
         self.prev_error = error
 

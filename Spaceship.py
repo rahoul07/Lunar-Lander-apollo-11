@@ -1,9 +1,9 @@
 from Lunar_Environment import Lunar_Environment
 class Space_ship:
-    def __init__(self):
+    def __init__(self, altitude, velocity, mass):
         # Mass Compononents
         self.empty_mass = 4214
-        self.curr_mass = 15065
+        self.curr_mass = mass
         # engine Components
         self.thrust = 0
         self.isp = 311
@@ -14,8 +14,8 @@ class Space_ship:
         # flight components
         lunar = Lunar_Environment()
         self.acceleration = -lunar.gravity
-        self.altitude = 213.4# in meters
-        self.velocity = -6.4
+        self.altitude = altitude# in meters
+        self.velocity = velocity
         # Used Apollo Mission metrics  
 
     def calc_thrust(self, e_mass):
