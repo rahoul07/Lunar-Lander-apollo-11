@@ -9,12 +9,13 @@ class Space_ship:
         self.isp = 311
         self.Nozzle_area = 2734
         self.exit_pressure = 120 #exhaust pressure
+        self.max_thrust = 45000
 
         # flight components
         lunar = Lunar_Environment()
         self.acceleration = -lunar.gravity
         self.altitude = 213.4# in meters
-        self.velocity = -20
+        self.velocity = -6.4
         # Used Apollo Mission metrics  
 
     def calc_thrust(self, e_mass):

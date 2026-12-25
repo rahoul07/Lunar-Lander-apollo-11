@@ -20,7 +20,7 @@ class Animation:
     a.plot(data["time"][1:], data["thrust"][1:], label = "Thrust over Time")
     a.plot(data["time"][1:], data["thrust_needed"][1:], label = "Thrust Needed over Time")
     plt.legend()
-    a.set_ylim(24800, 26100)
+    a.set_ylim(26100, max(data["thrust"]))
     a.set_xlabel("Time (s)")
     a.set_ylabel("Thrust (N)")
     a.set_title("Thrust over Time")

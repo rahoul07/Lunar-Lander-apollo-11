@@ -2,6 +2,8 @@ from Spaceship import Space_ship
 from semi_eulers import SemiEulers
 from Lunar_Environment import Lunar_Environment
 import math
+import csv
+import pandas as pd
 
 class Sim:
     def __init__(self):
@@ -9,6 +11,7 @@ class Sim:
         self.Eulers = SemiEulers()
         self.dt = 0.02
         self.lunar = Lunar_Environment()
+        self.og_mass = 15065
         # self.max_thrust_rate = 85000
         # self.time_lag = 0.075
         self.data_collected = {"time":[0.0],
@@ -17,11 +20,14 @@ class Sim:
                                "velocity":[self.space_ship.velocity],
                                "thrust_needed":[0]
                               }
+        self.headers = ["Touchdown Speed", "max upward speed", "% Of time at max thrust or 0", "fuel used"]
+        self.n = 0
+        self.x = 0
     
         
 
     def simulation(self):
-        n = 0
+
         while self.space_ship.altitude > 0:
             #gonna use V^2= Vo^2 + 2achange in x
 
@@ -44,10 +50,14 @@ class Sim:
             self.data_collected["velocity"].append(self.space_ship.velocity)
             self.data_collected["altitude"].append(self.space_ship.altitude)
             self.data_collected["thrust"].append(self.space_ship.thrust)
+
+            #csv
+            if self.space_ship.thrust == self.space_ship.max_thrust or self.space_ship.thrust == 0:
+                self.x+=1
             
-            if n%10 == 0:
+            if self.n%10 == 0:
                 print(f"new spaceship thrust {self.space_ship.thrust}, new altitude {self.space_ship.altitude}, new velocity {self.space_ship.velocity}, new acceleration {self.space_ship.acceleration}, error_acc {self.Eulers.error_acc}")
-            n+=1
+            self.n+=1
             if self.space_ship.altitude < 1.7 and abs(self.space_ship.velocity)<1:
                 self.free_fall()
                 break
@@ -60,6 +70,18 @@ class Sim:
             self.data_collected["altitude"].append(0)
             self.data_collected["thrust"].append(0)
             self.data_collected["thrust_needed"].append(0)
+
+            #csv
+            data = [impact_speed, max(self.data_collected["velocity"]), (self.x/self.n), (self.og_mass-self.space_ship.curr_mass)]
+            with open("landing reports.csv", mode="a", newline = "") as file:
+                writer = csv.writer(file)
+                writer.writerow(data)
+
+            #dedupping csv
+            da = pd.read_csv('landing reports.csv')
+            da_cleaned = da.drop_duplicates(keep = "first")
+            da_cleaned.to_csv('landing reports.csv', index = False)
+
             print("succesfully landed")
             print(impact_speed)
             print(f"new spaceship thrust {self.space_ship.thrust}, new altitude {self.space_ship.altitude}, new velocity {self.space_ship.velocity}, new acceleration {self.space_ship.acceleration}")
