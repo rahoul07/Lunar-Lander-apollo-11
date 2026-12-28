@@ -1,5 +1,4 @@
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 from matplotlib.animation import FuncAnimation
 from simulation import Sim
 import numpy as np
@@ -38,22 +37,30 @@ class Animation:
     an.set_title("Velocity over Time")
     an.grid(True)
 
-    # drawing the landing module, 12 wide by 9 tall
-    Polygon_verticies = np.array([[44, 0], [56, 0], [54, 4], [54, 9], [46, 9], [46, 4]], dtype=float)
+    # drawing the landing module using the png
+    lander_img = plt.imread("lunar_module.png")
+
+    #cropping the see through border so the legs sit right on the ground
+    alpha = lander_img[:, :, 3]
+    rows = np.where(alpha.max(axis=1) > 0)[0]
+    cols = np.where(alpha.max(axis=0) > 0)[0]
+    lander_img = lander_img[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
+    img_h, img_w = lander_img.shape[:2]
 
     #scaling lander so it keeps its shape at any altitude
     box = ax.get_window_extent()
-    y_scale = 0.08 * top / 10
-    x_scale = y_scale * (100 / box.width) * (box.height / top)
-    Polygon_verticies[:, 0] = 50 + (Polygon_verticies[:, 0] - 50) * x_scale
-    Polygon_verticies[:, 1] *= y_scale
+    lander_h = 0.072 * top
+    lander_w = lander_h * (img_w / img_h) * (100 / box.width) * (box.height / top)
+    lander_box = np.array([50 - lander_w / 2, 50 + lander_w / 2, 0, lander_h])
 
-    apollo_11 = patches.Polygon(Polygon_verticies, closed = True, facecolor = "blue", edgecolor = "black")
-    ax.add_patch(apollo_11)
+    #aspect auto so the image doesnt mess up the axes
+    apollo_11 = ax.imshow(lander_img, extent = lander_box, aspect = "auto", zorder = 2)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, top)
 
     #updating frame req for function animation call
-    def update(frame, shape, verticies, altitude):
-        shape.set_xy(verticies + np.array([0, altitude[frame]]))
+    def update(frame, shape, box, altitude):
+        shape.set_extent(box + np.array([0, 0, altitude[frame], altitude[frame]]))
         return (shape,)
 
     #300 frame lim
@@ -62,7 +69,7 @@ class Animation:
     frames = list(range(0, steps, skip)) + [steps - 1]
 
     #animating
-    animate = FuncAnimation(fig, update, frames=frames, fargs=(apollo_11, Polygon_verticies, data[run]["altitude"]), interval=33, blit=True, repeat = False)
+    animate = FuncAnimation(fig, update, frames=frames, fargs=(apollo_11, lander_box, data[run]["altitude"]), interval=33, blit=True, repeat = False)
     animate.save("2dLander.gif", writer = "pillow", fps = 33)
 
     #thrust graph + velocity graph
