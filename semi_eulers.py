@@ -6,7 +6,7 @@ class SemiEulers():
         self.mass_flow_rate = 0
         self.eng = engine()
         self.tune = 0.1
-        self.kd = 0.0125
+        self.kd = 0.1
         self.int = 0.02
         self.acceleration = 0.1
         self.error_acc = 0

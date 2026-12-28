@@ -57,6 +57,7 @@ class Animation:
     apollo_11 = ax.imshow(lander_img, extent = lander_box, aspect = "auto", zorder = 2)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, top)
+    ax.set_facecolor("Black")
 
     #updating frame req for function animation call
     def update(frame, shape, box, altitude):
