@@ -107,7 +107,7 @@ class Sim:
 
         #dedupping csv
         da = pd.read_csv('landing reports.csv')
-        da_cleaned = da.drop_duplicates(keep = "first")
+        da_cleaned = da.drop_duplicates(subset=["Starting Altitude", "Starting Velocity", "Starting Mass"], keep="last")
         da_cleaned.to_csv('landing reports.csv', index = False)
 
         if impact_speed < 3.05:
