@@ -65,7 +65,9 @@ class Sim:
                                 "thrust":[self.space_ship.thrust], 
                                 "altitude":[self.space_ship.altitude],
                                 "velocity":[self.space_ship.velocity],
-                                "thrust_needed":[0]
+                                "thrust_needed":[0],
+                                "P":[0],
+                                "PI":[0]
                                 }
 
 
@@ -115,6 +117,8 @@ class Sim:
             data_collected["altitude"].append(0)
             data_collected["thrust"].append(0)
             data_collected["thrust_needed"].append(0)
+            data_collected["P"].append(0)
+            data_collected["PI"].append(0)
 
             # print("succesfully landed")
             # print(impact_speed)
@@ -137,6 +141,8 @@ class Sim:
             data["velocity"].append(self.space_ship.velocity)
             data["altitude"].append(self.space_ship.altitude)
             data["thrust_needed"].append(0)
+            data["P"].append(0)
+            data["PI"].append(0)
 
 
 if __name__ == "__main__":

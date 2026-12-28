@@ -21,6 +21,8 @@ class Animation:
     f, a = plt.subplots()
     a.plot(data[run]["time"][1:], data[run]["thrust"][1:], label = "Thrust over Time")
     a.plot(data[run]["time"][1:], data[run]["thrust_needed"][1:], label = "Thrust Needed over Time")
+    a.plot(data[run]["time"][1:], data[run]["P"][1:], label = "Proportional Thrust Needed")
+    a.plot(data[run]["time"][1:], data[run]["PI"][1:], label = "Proportional Integral Thrust Needed")
     a.legend()
     a.set_ylim(0, max(data[run]["thrust"]) * 1.05)
     a.set_xlabel("Time (s)")
